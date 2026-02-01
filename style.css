@@ -1,0 +1,196 @@
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background-color: #2e64fe;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  margin-right: 20px;
+  font-size: 18px;
+  transition: 0.2s ease;
+}
+
+.navbar a:hover {
+  opacity: 0.8;
+}
+
+/* HERO */
+.hero {
+  text-align: center;
+  padding: 70px 20px;
+  background: #e3f2fd;
+  border-bottom: 3px solid #2e64fe;
+}
+
+.hero h1 {
+  font-size: 46px;
+  margin-bottom: 10px;
+  color: #0d47a1;
+  font-weight: 800;
+}
+
+.hero p {
+  font-size: 20px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* BUTTON */
+.btn {
+  background: #1565c0;
+  color: #fff;
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-size: 19px;
+  cursor: pointer;
+  border: none;
+  transition: 0.25s ease;
+}
+
+.btn:hover {
+  background: #0d47a1;
+  transform: scale(1.04);
+}
+
+/* FORM */
+.form {
+  max-width: 600px;
+  margin: 30px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+}
+
+.form input,
+.form textarea {
+  padding: 15px;
+  border: 2px solid #1565c0;
+  border-radius: 8px;
+  font-size: 17px;
+  transition: 0.2s;
+}
+
+.form textarea {
+  min-height: 130px;
+}
+
+.form input:focus,
+.form textarea:focus {
+  border-color: #0d47a1;
+  outline: none;
+  box-shadow: 0 0 6px rgba(21,101,192,0.4);
+}
+
+.form button {
+  background: #1565c0;
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 19px;
+}
+
+/* DOUBT LIST */
+.notes-list {
+  max-width: 750px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* INDIVIDUAL DOUBT CARD */
+.note-card {
+  background: #ffffff;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border-left: 6px solid #1565c0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: 0.25s;
+}
+
+.note-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+.note-card h3 {
+  margin: 0 0 10px 0;
+  font-size: 23px;
+  color: #0d47a1;
+}
+
+.note-card small {
+  color: #555;
+  font-size: 14px;
+}
+
+/* SEARCH BAR */
+.search-input {
+  width: 85%;
+  max-width: 650px;
+  padding: 14px;
+  font-size: 17px;
+  margin: 25px auto;
+  display: block;
+  border: 2px solid #1565c0;
+  border-radius: 8px;
+  transition: 0.25s;
+}
+
+.search-input:focus {
+  border-color: #0d47a1;
+  box-shadow: 0 0 6px rgba(13,71,161,0.4);
+}
+
+/* ANSWER SECTION (Improved) */
+.answer-box {
+  margin-top: 18px;
+  padding: 15px 18px;
+  background: #f4faff;
+  border-left: 4px solid #1e88e5;
+  border-radius: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Answer Input Section */
+.answer-input {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid #1565c0;
+  border-radius: 8px;
+  margin-top: 15px;
+  font-size: 17px;
+}
+
+.answer-submit {
+  margin-top: 12px;
+  padding: 12px 18px;
+  background: #1565c0;
+  color: white;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  transition: 0.25s;
+}
+
+.answer-submit:hover {
+  background: #0d47a1;
+}

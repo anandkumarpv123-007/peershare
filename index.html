@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeerShare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <h2>PeerShare</h2>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="ask.html">Ask Doubt</a>
+        <a href="notes.html">Notes</a>
+        <a href="login.html">Login</a>
+    </div>
+</div>
+
+<section class="hero">
+    <h1>Welcome to PeerShare</h1>
+    <p>A simple platform for students to share notes and ask doubts easily.</p>
+    <a href="ask.html" class="btn">Get Started</a>
+</section>
+
+<!-- 🔐 AUTH GUARD (FINAL, SINGLE SOURCE) -->
+<script type="module">
+    import { app } from "./firebase.js";
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            // Not logged in → redirect
+            window.location.replace("login.html");
+        }
+        // Logged in → stay on page
+    });
+</script>
+
+</body>
+</html>

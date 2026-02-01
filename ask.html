@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ask a Doubt | PeerShare</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>PeerShare</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="ask.html">Ask Doubt</a>
+    <a href="answer.html">All Doubts</a>
+    <a href="notes.html">Notes</a>
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Ask a Doubt</h1>
+    <p>Submit your question and it will appear in All Doubts page.</p>
+</section>
+
+<!-- FORM -->
+<div class="form">
+    <form id="doubtForm">
+        <input id="nameField" type="text" placeholder="Enter your name" required>
+        <input id="questionField" type="text" placeholder="Enter your question" required>
+        <textarea id="detailsField" placeholder="Explain your doubt..." rows="6"></textarea>
+        <button type="submit" class="btn">Submit Doubt</button>
+    </form>
+</div>
+
+<!-- 🔥 FIREBASE + AUTH + FIRESTORE (ALL IN ONE PLACE) -->
+<script type="module">
+    import { app } from "./firebase.js";
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        addDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 🔐 AUTH GUARD
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.replace("login.html");
+        }
+    });
+
+    // 💾 SAVE DOUBT
+    const form = document.getElementById("doubtForm");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = nameField.value.trim();
+        const question = questionField.value.trim();
+        const details = detailsField.value.trim();
+
+        if (!name || !question) {
+            alert("Fill name and question");
+            return;
+        }
+
+        await addDoc(collection(db, "doubts"), {
+            name,
+            question,
+            details,
+            time: new Date().toISOString(),
+            answers: []
+        });
+
+        alert("Doubt posted!");
+        form.reset();
+    });
+</script>
+
+</body>
+</html>

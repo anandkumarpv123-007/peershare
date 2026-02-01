@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes | PeerShare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>PeerShare</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="ask.html">Ask Doubt</a>
+    <a href="answer.html">All Doubts</a>
+    <a href="notes.html">Notes</a>
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<!-- HEADER -->
+<section class="hero">
+    <h1>Notes Library</h1>
+    <p>Share Google Drive PDF links with your classmates.</p>
+</section>
+
+<!-- NOTES FORM -->
+<div class="form">
+    <form id="noteForm">
+        <input type="text" id="subject" placeholder="Subject (eg: C Programming)" required>
+        <input type="text" id="title" placeholder="Notes Title" required>
+        <input type="text" id="link" placeholder="Google Drive PDF link" required>
+        <input type="text" id="uploadedBy" placeholder="Your Name" required>
+        <button type="submit" class="btn">Add Note</button>
+    </form>
+</div>
+
+<!-- NOTES LIST -->
+<section class="content-section">
+    <h2 style="text-align:center;">Available Notes</h2>
+    <div id="notesList" class="notes-list"></div>
+</section>
+
+<!-- 🔥 FIREBASE + AUTH + FIRESTORE -->
+<script type="module">
+    import { app } from "./firebase.js";
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const notesRef = collection(db, "notes");
+
+    // 🔐 AUTH GUARD
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.replace("login.html");
+        }
+    });
+
+    // 💾 SAVE NOTE
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const subject = document.getElementById("subject").value.trim();
+        const title = document.getElementById("title").value.trim();
+        const link = document.getElementById("link").value.trim();
+        const uploadedBy = document.getElementById("uploadedBy").value.trim();
+
+        if (!subject || !title || !link || !uploadedBy) {
+            alert("Fill all fields!");
+            return;
+        }
+
+        await addDoc(notesRef, {
+            subject,
+            title,
+            link,
+            uploadedBy,
+            time: new Date().toISOString()
+        });
+
+        alert("Note added successfully!");
+        document.getElementById("noteForm").reset();
+        loadNotes();
+    });
+
+    // 📥 LOAD NOTES
+    async function loadNotes() {
+        const list = document.getElementById("notesList");
+        list.innerHTML = "Loading...";
+
+        const snapshot = await getDocs(notesRef);
+        let html = "";
+
+        snapshot.forEach(d => {
+            const n = d.data();
+            html += `
+                <div class="note-card">
+                    <h3>${n.title}</h3>
+                    <p><b>Subject:</b> ${n.subject}</p>
+                    <p><b>Uploaded by:</b> ${n.uploadedBy}</p>
+                    <a href="${n.link}" target="_blank" class="btn">Open PDF</a>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html || "<p>No notes uploaded yet.</p>";
+    }
+
+    loadNotes();
+</script>
+
+</body>
+</html>

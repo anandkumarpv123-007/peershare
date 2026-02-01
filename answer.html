@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Doubts | PeerShare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>PeerShare</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="ask.html">Ask Doubt</a>
+    <a href="answer.html">All Doubts</a>
+    <a href="notes.html">Notes</a>
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<!-- PAGE HEADER -->
+<section class="page-header">
+    <h1>All Doubts</h1>
+    <p>Students can reply to each doubt.</p>
+</section>
+
+<!-- CONTENT -->
+<section class="content-section">
+    <input 
+        type="text" 
+        id="searchBar" 
+        placeholder="Search doubts..." 
+        class="search-input"
+        oninput="searchDoubts()"
+    />
+    <div id="doubtList" class="notes-list"></div>
+</section>
+
+<!-- 🔥 AUTH + FIRESTORE (SINGLE SOURCE OF TRUTH) -->
+<script type="module">
+    import { app } from "./firebase.js";
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        getDocs,
+        doc,
+        updateDoc,
+        arrayUnion
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 🔐 AUTH GUARD
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.replace("login.html");
+        }
+    });
+
+    // LOAD DOUBTS
+    async function loadDoubts() {
+        const list = document.getElementById("doubtList");
+        list.innerHTML = "Loading doubts...";
+
+        const snapshot = await getDocs(collection(db, "doubts"));
+        let html = "";
+
+        snapshot.forEach(d => {
+            const data = d.data();
+
+            html += `
+                <div class="note-card">
+                    <h3>${data.question}</h3>
+                    <p><b>Asked by:</b> ${data.name}</p>
+                    <p>${data.details || ""}</p>
+
+                    <small>
+                        ${data.time ? new Date(data.time).toLocaleString() : ""}
+                    </small>
+
+                    <h4 style="margin-top:12px;">Replies:</h4>
+
+                    <div class="answer-box">
+                        ${
+                            data.answers && data.answers.length > 0
+                            ? data.answers.map(a => `<p>➡ ${a}</p>`).join("")
+                            : "<p>No replies yet.</p>"
+                        }
+                    </div>
+
+                    <textarea 
+                        id="reply-${d.id}" 
+                        class="answer-input"
+                        placeholder="Write a reply..."
+                    ></textarea>
+
+                    <button 
+                        class="answer-submit"
+                        onclick="postReply('${d.id}')"
+                    >
+                        Post Reply
+                    </button>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html || "<p>No doubts available.</p>";
+    }
+
+    // SAVE REPLY
+    window.postReply = async function(id) {
+        const box = document.getElementById(`reply-${id}`);
+        const reply = box.value.trim();
+
+        if (!reply) {
+            alert("Please write a reply!");
+            return;
+        }
+
+        await updateDoc(doc(db, "doubts", id), {
+            answers: arrayUnion(reply)
+        });
+
+        box.value = "";
+        loadDoubts();
+    };
+
+    // SEARCH
+    window.searchDoubts = function () {
+        const value = document.getElementById("searchBar").value.toLowerCase();
+        document.querySelectorAll(".note-card").forEach(card => {
+            card.style.display = card.innerText.toLowerCase().includes(value)
+                ? "block"
+                : "none";
+        });
+    };
+
+    loadDoubts();
+</script>
+
+</body>
+</html>
